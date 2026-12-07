@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homix | Dix</title>
+    <title>Himnodix</title>
     
     <link rel="icon" href="coleccion-himnos.png" type="image/png">
     <link rel="manifest" href="manifest.json">
@@ -27,6 +27,9 @@
             --sidebar-min-width: 320px;
             --sidebar-default-width: 650px;
             --sidebar-max-width: 80vw;
+
+            /* Variable para altura simétrica de controles */
+            --control-height: 38px;
         }
 
         * {
@@ -244,28 +247,29 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
+        /* Simetría de altura y padding en controles */
         .custom-select {
             background-color: rgba(255, 255, 255, 0.05);
             color: var(--text-main);
             border: 1px solid var(--border-card);
             border-bottom: 1px solid var(--border-card-top);
-            padding: 8px 16px;
+            padding: 0 32px 0 10px;
+            height: var(--control-height);
             border-radius: 6px;
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             outline: none;
             cursor: pointer;
             transition: all 0.2s ease-in-out;
             appearance: none;
             background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0a0a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
             background-repeat: no-repeat;
-            background-position: right 12px center;
-            background-size: 16px;
-            padding-right: 40px;
+            background-position: right 10px center;
+            background-size: 14px;
             backdrop-filter: blur(10px);
         }
 
@@ -283,9 +287,9 @@
             color: var(--text-muted);
             border: 1px solid var(--border-card);
             border-bottom: 1px solid var(--border-card-top);
-            width: 38px;
-            height: 38px;
-            min-width: 38px;
+            width: var(--control-height);
+            height: var(--control-height);
+            min-width: var(--control-height);
             border-radius: 6px;
             display: flex;
             align-items: center;
@@ -294,6 +298,7 @@
             transition: all 0.2s ease-in-out;
             backdrop-filter: blur(10px);
             flex-shrink: 0;
+            padding: 0;
         }
 
         .icon-btn:hover {
@@ -317,16 +322,17 @@
             background-color: rgba(255, 107, 107, 0.1);
         }
 
-        /* Botón Instalar PWA compacto */
+        /* Botón Instalar PWA con altura idéntica */
         .install-btn {
             background-color: var(--accent);
             color: #000;
             border: 1px solid transparent;
-            padding: 8px 14px;
+            padding: 0 10px;
+            height: var(--control-height);
             border-radius: 6px;
             font-family: inherit;
             font-weight: 600;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             cursor: pointer;
             display: none;
             align-items: center;
@@ -621,7 +627,7 @@
             .sidebar-header { padding: 10px 5px; }
             .resizer { display: none; }
             
-            /* Mantener Filtro y Botones en una sola fila compacta */
+            /* Todos los controles alineados en una única fila */
             .header-actions { 
                 width: 100%; 
                 display: flex;
@@ -632,14 +638,14 @@
             .custom-select { 
                 flex: 1 1 auto;
                 min-width: 0;
-                padding: 8px 30px 8px 12px;
-                font-size: 0.88rem;
+                padding: 0 26px 0 8px;
+                font-size: 0.82rem;
+                background-position: right 6px center;
             }
             .install-btn {
                 width: auto;
-                padding: 6px 12px;
-                font-size: 0.85rem;
-                margin-top: 4;
+                padding: 0 8px;
+                font-size: 0.80rem;
             }
         }
     </style>
@@ -677,13 +683,13 @@
 
     <header>
         <div class="header-text">
-            <h1>Homix | Dix</h1>
+            <h1>Himnodix</h1>
             <p>Tu colección de Himnarios con Himnos, Cantos y Alabanzas.</p>
         </div>
         
          <div class="header-actions">
             <select id="filtroSelect" class="custom-select">
-                <option value="todos">Todos los Himnarios</option>
+                <option value="todos">Todos los Juegos</option>
             </select>
 
             <!-- Botón Limpiar Cache -->
