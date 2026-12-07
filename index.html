@@ -6,7 +6,6 @@
     <title>Himnodix</title>
     
     <link rel="icon" href="coleccion-himnos.png" type="image/png">
-    <!-- Enlace al Manifest para la PWA -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f172a">
     
@@ -19,14 +18,15 @@
             --bg-card: rgba(255, 255, 255, 0.04);
             --bg-card-hover: rgba(255, 255, 255, 0.08);
             --border-card: rgba(255, 255, 255, 0.06);
-            --border-card-top: rgba(255, 255, 255, 0.12); /* Reflejo superior típico de Fluent Design */
+            --border-card-top: rgba(255, 255, 255, 0.12);
             --text-main: #ffffff;
             --text-muted: #a0a0a0;
-            --accent: #60cdff; /* Color de acento de Windows 11 */
+            --accent: #60cdff;
             --accent-hover: #4fbce3;
+            --error-color: #ff6b6b;
             --sidebar-min-width: 320px;
-            --sidebar-default-width: 650px; /* Cambiado de 450px a 650px (o el valor que prefieras) */
-            --sidebar-max-width: 80vw;   /* Cambiado de 60vw a 80vw para permitir mayor extensión */
+            --sidebar-default-width: 650px;
+            --sidebar-max-width: 80vw;
         }
 
         * {
@@ -35,7 +35,6 @@
             padding: 0;
         }
 
-        /* Scrollbar sutil estilo Windows 11 */
         ::-webkit-scrollbar {
             width: 14px;
             height: 14px;
@@ -46,17 +45,15 @@
         ::-webkit-scrollbar-thumb {
             background-color: rgba(255, 255, 255, 0.2);
             border-radius: 10px;
-            border: 4px solid var(--bg-body); /* Fake padding para hacer el thumb más delgado */
+            border: 4px solid var(--bg-body);
         }
         ::-webkit-scrollbar-thumb:hover {
             background-color: rgba(255, 255, 255, 0.35);
         }
 
         body {
-            /* Fuente nativa de Win11 con Inter como respaldo */
             font-family: "Segoe UI Variable", "Segoe UI", 'Inter', sans-serif;
             background-color: var(--bg-body);
-            /* Fondo inspirado en el "Bloom" de Windows 11 */
             background-image: radial-gradient(circle at 50% 0%, rgba(0, 120, 212, 0.1), transparent 40%),
                               radial-gradient(circle at 100% 100%, rgba(96, 205, 255, 0.05), transparent 30%);
             background-attachment: fixed;
@@ -66,7 +63,161 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Cabecera con Controles */
+        /* --- MODAL LOGIN WINDOWS 11 --- */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: rgba(32, 32, 32, 0.75);
+            border: 1px solid var(--border-card);
+            border-top: 1px solid var(--border-card-top);
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .login-card p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Inputs de Línea con Floating Label */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.75rem;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 36px 8px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 0;
+            top: 10px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Efecto flotante al enfocar o tener texto */
+        .input-group input:focus ~ label,
+        .input-group input:not(:placeholder-shown) ~ label {
+            top: -12px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .input-group input:focus {
+            border-bottom-color: var(--accent);
+        }
+
+        /* Botón SVG para mostrar/ocultar contraseña */
+        .toggle-password-btn {
+            position: absolute;
+            right: 0;
+            top: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-password-btn:hover {
+            color: var(--text-main);
+        }
+
+        .toggle-password-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .login-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-error {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            min-height: 1.2em;
+            display: none;
+        }
+
+        /* Resto de Estilos de la Aplicación */
         header {
             max-width: 1400px;
             margin: 0 auto 1.5rem auto;
@@ -93,7 +244,6 @@
             font-weight: 400;
         }
         
-        /* Contenedor de Botones y Filtros */
         .header-actions {
             display: flex;
             align-items: center;
@@ -101,7 +251,6 @@
             flex-wrap: wrap;
         }
 
-        /* Estilos del Select (Filtro) - Bordes Fluent a 6px */
         .custom-select {
             background-color: rgba(255, 255, 255, 0.05);
             color: var(--text-main);
@@ -131,7 +280,7 @@
             background-color: var(--bg-body);
             color: var(--text-main);
         }
-        /* Botón de Limpiar Datos / Recargar */
+
         .icon-btn {
             background-color: rgba(255, 255, 255, 0.05);
             color: var(--text-muted);
@@ -165,7 +314,6 @@
             fill: currentColor;
         }
 
-        /* Botón Instalar PWA */
         .install-btn {
             background-color: var(--accent);
             color: #000;
@@ -197,7 +345,6 @@
             fill: currentColor;
         }
 
-        /* Grid de Tarjetas */
         .card-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -206,7 +353,6 @@
             margin: 0 auto;
         }
 
-        /* Tarjetas estilo Fluent Design (Efecto Acrílico) */
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-card);
@@ -229,7 +375,6 @@
             box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
         }
 
-        /* Contenedor de la Imagen a 4:3 */
         .card-image-wrapper {
             position: relative;
             width: 100%;
@@ -251,7 +396,6 @@
             transform: scale(1.05);
         }
 
-        /* Botón de Play Flotante - estilo sistema operativo */
         .play-btn {
             position: absolute;
             bottom: 12px;
@@ -305,13 +449,11 @@
             transition: all 0.3s ease;
         }
 
-        /* Clase para expandir la descripción cuando se active */
         .card.expanded .card-desc {
             -webkit-line-clamp: unset;
             display: block;
         }
 
-        /* Botón sutil "Ver más" dentro de la card */
         .card-footer {
             padding: 0 4px;
             display: flex;
@@ -349,12 +491,10 @@
             transition: transform 0.3s ease;
         }
 
-        /* Rotar la flecha cuando la tarjeta esté expandida */
         .card.expanded .read-more-btn svg {
             transform: rotate(180deg);
         }
 
-        /* Panel Lateral - Material Acrílico Opaco */
         .sidebar {
             position: fixed;
             top: 0;
@@ -376,7 +516,6 @@
             right: 0;
         }
 
-        /* Resizer para Escritorio */
         .resizer {
             position: absolute;
             top: 0;
@@ -409,7 +548,6 @@
             margin: 0;
         }
 
-        /* Botón cerrar tipo Windows */
         .close-btn {
             position: absolute;
             left: 12px;
@@ -459,7 +597,6 @@
             visibility: visible;
         }
 
-        /* --- Diseño Responsivo (Móviles y Tablets) --- */
         @media (max-width: 768px) {
             body { padding: 1.5rem 1rem; }
             .header-text h1 { font-size: 2.2rem; }
@@ -493,6 +630,35 @@
 </head>
 <body>
 
+    <!-- OVERLAY MODAL LOGIN -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <h2>Iniciar Sesión</h2>
+            <p class="subtitle">Ingresa tus credenciales de Himnodix</p>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="loginUsername" placeholder=" " required autocomplete="off">
+                    <label for="loginUsername">Usuario</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="loginPassword" placeholder=" " required>
+                    <label for="loginPassword">Contraseña</label>
+                    <button type="button" class="toggle-password-btn" id="togglePasswordBtn" title="Mostrar/Ocultar contraseña">
+                        <svg id="eyeIcon" viewBox="0 0 24 24">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="login-btn">Entrar</button>
+                <div class="login-error" id="loginError"></div>
+            </form>
+        </div>
+    </div>
+
     <header>
         <div class="header-text">
             <h1>Himnodix</h1>
@@ -500,20 +666,16 @@
         </div>
         
          <div class="header-actions">
-            <!-- Filtro Select por Título -->
             <select id="filtroSelect" class="custom-select">
                 <option value="todos">Todos los Juegos</option>
-                <!-- Las opciones se generarán por JS basadas en el 'titulo' -->
             </select>
 
-            <!-- Botón Limpiar Cache / Recargar -->
             <button id="clearDataBtn" class="icon-btn" title="Limpiar caché y recargar la página">
                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.65 6.35A7.95 7.95 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
                 </svg>
             </button>
 
-            <!-- Botón de Instalación PWA -->
             <button id="installBtn" class="install-btn">
                 <svg viewBox="0 0 24 24">
                     <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
@@ -531,19 +693,79 @@
         <div class="resizer" id="resizer"></div>
         
         <div class="sidebar-header">
-            <!-- Flecha apuntando a la derecha indicando por dónde se cierra -->
             <button class="close-btn" id="closeBtn" title="Cerrar panel">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                     <polyline points="12 5 19 12 12 19"></polyline>
                 </svg>
             </button>
-            <h3>${item.titulo}</h3>
+            <h3>Sistema</h3>
         </div>
         <iframe id="playerFrame" src="" allow="autoplay" allowtransparency="true"></iframe>
     </aside>
 
+    <!-- Conexión con el archivo de usuarios -->
+    <script src="user.js"></script>
+
     <script>
+        // --- 0. Control de Login y Sesión ---
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const loginUsernameInput = document.getElementById('loginUsername');
+        const loginPasswordInput = document.getElementById('loginPassword');
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const loginError = document.getElementById('loginError');
+
+        // Alternar visibilidad de contraseña (SVG dinamico)
+        let showPassword = false;
+        togglePasswordBtn.addEventListener('click', () => {
+            showPassword = !showPassword;
+            loginPasswordInput.type = showPassword ? 'text' : 'password';
+            
+            // Reemplazar ícono SVG (Ojo abierto / Ojo tachado)
+            if (showPassword) {
+                eyeIcon.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                `;
+            } else {
+                eyeIcon.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                `;
+            }
+        });
+
+        // Verificar sesión existente
+        if (sessionStorage.getItem('himnodix_auth') === 'true') {
+            loginOverlay.classList.add('hidden');
+        }
+
+        // Validación de Formulario
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = loginUsernameInput.value.trim();
+            const password = loginPasswordInput.value;
+
+            if (typeof validarAcceso !== 'function') {
+                loginError.textContent = "Error: No se encontró el archivo user.js";
+                loginError.style.display = 'block';
+                return;
+            }
+
+            const resultado = validarAcceso(username, password);
+
+            if (resultado.success) {
+                sessionStorage.setItem('himnodix_auth', 'true');
+                loginOverlay.classList.add('hidden');
+                loginError.style.display = 'none';
+            } else {
+                loginError.textContent = resultado.message;
+                loginError.style.display = 'block';
+            }
+        });
+
         // --- 1. Lógica de la Interfaz y Datos ---
         const contenedorTarjetas = document.getElementById('contenedorTarjetas');
         const sidebar = document.getElementById('sidebar');
@@ -567,7 +789,6 @@
                 const respuesta = await fetch('datos.json');
                 todosLosAudios = await respuesta.json();
                 
-                // Extraer los TÍTULOS únicos del JSON y poblar el select
                 const titulos = [...new Set(todosLosAudios.map(item => item.titulo).filter(Boolean))];
                 titulos.forEach(titulo => {
                     const option = document.createElement('option');
@@ -620,17 +841,13 @@
                     </div>
                 `;
 
-                // Evento para abrir el reproductor lateral al hacer clic en cualquier parte de la tarjeta
-                // Dentro de la función renderizarTarjetas(datos), busca donde agregas el evento click:
                 tarjeta.addEventListener('click', () => openPlayer(item.url, item.titulo));
 
-                // Evento específico para el botón "Ver más" (evita que abra el reproductor y expande/contrae el texto)
                 const readMoreBtn = tarjeta.querySelector('.read-more-btn');
                 const btnTextSpan = readMoreBtn.querySelector('span');
 
                 readMoreBtn.addEventListener('click', (e) => {
-                    e.stopPropagation(); // Evita que se dispare el evento click de la tarjeta principal
-                    
+                    e.stopPropagation();
                     const isExpanded = tarjeta.classList.toggle('expanded');
                     btnTextSpan.textContent = isExpanded ? 'Ver menos' : 'Ver más';
                 });
@@ -639,10 +856,8 @@
             });
         }
 
-        // Evento para filtrar usando el TITULO
         filtroSelect.addEventListener('change', (e) => {
             const tituloSeleccionado = e.target.value;
-            
             if (tituloSeleccionado === 'todos') {
                 renderizarTarjetas(todosLosAudios);
             } else {
@@ -651,7 +866,6 @@
             }
         });
 
-        // Evento para limpiar cookies y recargar
         clearDataBtn.addEventListener('click', () => {
             document.cookie.split(";").forEach((c) => {
                 document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
@@ -668,15 +882,10 @@
             window.location.reload(true);
         });
 
-        // Reemplaza tu función openPlayer actual por esta:
         function openPlayer(url, titulo) {
             playerFrame.src = url;
-            
-            // Cambia dinámicamente el título del aside
             const sidebarTitle = sidebar.querySelector('.sidebar-header h3');
-            if (sidebarTitle) {
-                sidebarTitle.textContent = titulo || 'Sistema';
-            }
+            if (sidebarTitle) sidebarTitle.textContent = titulo || 'Sistema';
         
             sidebar.classList.add('active');
             overlay.classList.add('active');
@@ -699,7 +908,7 @@
         
         cargarAudios();
 
-        // --- 2. Lógica para Redimensionar Panel Lateral (Escritorio) ---
+        // --- 2. Lógica para Redimensionar Panel Lateral ---
         let isResizing = false;
 
         resizer.addEventListener('mousedown', (e) => {
@@ -709,12 +918,12 @@
             playerFrame.style.pointerEvents = 'none';
         });
 
-       document.addEventListener('mousemove', (e) => {
+        document.addEventListener('mousemove', (e) => {
             if (!isResizing) return;
             let newWidth = window.innerWidth - e.clientX;
             
             const minWidth = 320;
-            const maxWidth = window.innerWidth * 0.8; // Cambiado de 0.6 a 0.8 (80% del ancho de pantalla)
+            const maxWidth = window.innerWidth * 0.8;
             
             if (newWidth < minWidth) newWidth = minWidth;
             if (newWidth > maxWidth) newWidth = maxWidth;
@@ -731,7 +940,7 @@
             }
         });
 
-        // --- 3. Lógica de PWA (Instalación y Service Worker) ---
+        // --- 3. Lógica de PWA ---
         let promptDiferido;
         const botonInstalar = document.getElementById('installBtn');
 
@@ -764,26 +973,21 @@
         }
     </script>
     <script>
-    // Bloquear clic derecho (Anticlic)
     document.addEventListener('contextmenu', function(e) {
         e.preventDefault();
     });
 
-    // Bloquear atajos de teclado de desarrollador
     document.addEventListener('keydown', function(e) {
-        // Bloquear F12
         if (e.key === 'F12' || e.keyCode === 123) {
             e.preventDefault();
             return false;
         }
         
-        // Bloquear Ctrl+Shift+I (Inspeccionar), Ctrl+Shift+J (Consola), Ctrl+Shift+C (Seleccionar elemento)
         if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
             e.preventDefault();
             return false;
         }
         
-        // Bloquear Ctrl+U (Ver código fuente) y Ctrl+S (Guardar página)
         if (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's')) {
             e.preventDefault();
             return false;
