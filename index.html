@@ -314,6 +314,12 @@
             fill: currentColor;
         }
 
+        /* Estilo específico para el botón de cerrar sesión */
+        .logout-btn:hover {
+            color: var(--error-color);
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+
         .install-btn {
             background-color: var(--accent);
             color: #000;
@@ -676,6 +682,15 @@
                 </svg>
             </button>
 
+            <!-- Botón de Cerrar Sesión con SVG -->
+            <button id="logoutBtn" class="icon-btn logout-btn" title="Cerrar sesión">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+            </button>
+
             <button id="installBtn" class="install-btn">
                 <svg viewBox="0 0 24 24">
                     <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
@@ -708,67 +723,75 @@
     <script src="user.js"></script>
 
     <script>
-        // --- 0. Control de Login y Sesión Multi-usuario ---
-const loginOverlay = document.getElementById('loginOverlay');
-const loginForm = document.getElementById('loginForm');
-const loginUsernameInput = document.getElementById('loginUsername');
-const loginPasswordInput = document.getElementById('loginPassword');
-const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-const eyeIcon = document.getElementById('eyeIcon');
-const loginError = document.getElementById('loginError');
+        // --- 0. Control de Login, Sesión Multi-usuario y Logout ---
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const loginUsernameInput = document.getElementById('loginUsername');
+        const loginPasswordInput = document.getElementById('loginPassword');
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const loginError = document.getElementById('loginError');
+        const logoutBtn = document.getElementById('logoutBtn');
 
-// Alternar visibilidad de contraseña
-let showPassword = false;
-togglePasswordBtn.addEventListener('click', () => {
-    showPassword = !showPassword;
-    loginPasswordInput.type = showPassword ? 'text' : 'password';
-    
-    if (showPassword) {
-        eyeIcon.innerHTML = `
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-            <line x1="1" y1="1" x2="23" y2="23"></line>
-        `;
-    } else {
-        eyeIcon.innerHTML = `
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-        `;
-    }
-});
+        // Alternar visibilidad de contraseña
+        let showPassword = false;
+        togglePasswordBtn.addEventListener('click', () => {
+            showPassword = !showPassword;
+            loginPasswordInput.type = showPassword ? 'text' : 'password';
+            
+            if (showPassword) {
+                eyeIcon.innerHTML = `
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                `;
+            } else {
+                eyeIcon.innerHTML = `
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                `;
+            }
+        });
 
-// Comprobar sesión activa en sessionStorage
-const sessionUser = sessionStorage.getItem('himnodix_user');
-if (sessionUser) {
-    loginOverlay.classList.add('hidden');
-}
+        // Comprobar sesión activa en sessionStorage
+        const sessionUser = sessionStorage.getItem('himnodix_user');
+        if (sessionUser) {
+            loginOverlay.classList.add('hidden');
+        }
 
-// Validación de Formulario Multi-usuario
-loginForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const username = loginUsernameInput.value;
-    const password = loginPasswordInput.value;
+        // Validación de Formulario Multi-usuario
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = loginUsernameInput.value;
+            const password = loginPasswordInput.value;
 
-    if (typeof validarAcceso !== 'function') {
-        loginError.textContent = "Error: No se encontró el archivo user.js";
-        loginError.style.display = 'block';
-        return;
-    }
+            if (typeof validarAcceso !== 'function') {
+                loginError.textContent = "Error: No se encontró el archivo user.js";
+                loginError.style.display = 'block';
+                return;
+            }
 
-    const resultado = validarAcceso(username, password);
+            const resultado = validarAcceso(username, password);
 
-    if (resultado.success) {
-        // Guarda los datos del usuario logueado en la sesión activa
-        sessionStorage.setItem('himnodix_auth', 'true');
-        sessionStorage.setItem('himnodix_user', JSON.stringify(resultado.user));
-        
-        loginOverlay.classList.add('hidden');
-        loginError.style.display = 'none';
-        loginForm.reset();
-    } else {
-        loginError.textContent = resultado.message;
-        loginError.style.display = 'block';
-    }
-});
+            if (resultado.success) {
+                sessionStorage.setItem('himnodix_auth', 'true');
+                sessionStorage.setItem('himnodix_user', JSON.stringify(resultado.user));
+                
+                loginOverlay.classList.add('hidden');
+                loginError.style.display = 'none';
+                loginForm.reset();
+            } else {
+                loginError.textContent = resultado.message;
+                loginError.style.display = 'block';
+            }
+        });
+
+        // Evento de Cerrar Sesión
+        logoutBtn.addEventListener('click', () => {
+            sessionStorage.removeItem('himnodix_auth');
+            sessionStorage.removeItem('himnodix_user');
+            loginOverlay.classList.remove('hidden');
+            if (typeof closePlayer === 'function') closePlayer();
+        });
 
         // --- 1. Lógica de la Interfaz y Datos ---
         const contenedorTarjetas = document.getElementById('contenedorTarjetas');
