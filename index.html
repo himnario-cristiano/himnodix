@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Homix | Dix</title>
+    <title>Himnodix</title>
     
     <link rel="icon" href="coleccion-himnos.png" type="image/png">
     <link rel="manifest" href="manifest.json">
@@ -28,7 +28,7 @@
             --sidebar-default-width: 650px;
             --sidebar-max-width: 80vw;
 
-            /* Variable para altura simétrica de controles */
+            /* Altura simétrica de controles */
             --control-height: 38px;
         }
 
@@ -209,6 +209,36 @@
             transform: scale(0.98);
         }
 
+        /* Botón de instalación dentro del modal de login */
+        .login-install-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border-card);
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 10px;
+            display: none; /* Se activa si la PWA es instalable */
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .login-install-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: var(--border-card-top);
+        }
+
+        .login-install-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
         .login-error {
             color: var(--error-color);
             font-size: 0.85rem;
@@ -322,7 +352,7 @@
             background-color: rgba(255, 107, 107, 0.1);
         }
 
-        /* Botón Instalar PWA con altura idéntica */
+        /* Botón Instalar PWA de la cabecera */
         .install-btn {
             background-color: var(--accent);
             color: #000;
@@ -627,7 +657,6 @@
             .sidebar-header { padding: 10px 5px; }
             .resizer { display: none; }
             
-            /* Todos los controles alineados en una única fila */
             .header-actions { 
                 width: 100%; 
                 display: flex;
@@ -676,6 +705,15 @@
                 </div>
 
                 <button type="submit" class="login-btn">Entrar</button>
+
+                <!-- Botón Instalar PWA integrado en Login -->
+                <button type="button" id="loginInstallBtn" class="login-install-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                    </svg>
+                    Instalar Aplicación PWA
+                </button>
+
                 <div class="login-error" id="loginError"></div>
             </form>
         </div>
@@ -683,13 +721,13 @@
 
     <header>
         <div class="header-text">
-            <h1>Homix | Dix</h1>
+            <h1>Himnodix</h1>
             <p>Tu colección de Himnarios con Himnos, Cantos y Alabanzas.</p>
         </div>
         
          <div class="header-actions">
             <select id="filtroSelect" class="custom-select">
-                <option value="todos">Todos los Himnarios</option>
+                <option value="todos">Todos los Juegos</option>
             </select>
 
             <!-- Botón Limpiar Cache -->
@@ -708,12 +746,12 @@
                 </svg>
             </button>
 
-            <!-- Botón Instalar PWA -->
+            <!-- Botón Instalar PWA (Cabecera) -->
             <button id="installBtn" class="install-btn">
                 <svg viewBox="0 0 24 24">
                     <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
                 </svg>
-                App
+                Instalar App
             </button>
         </div>
     </header>
@@ -980,28 +1018,47 @@
             }
         });
 
-        // --- 3. Lógica de PWA ---
-        let promptDiferido;
-        const botonInstalar = document.getElementById('installBtn');
+        // --- 3. Lógica de PWA (Detección e Instalación Integrada) ---
+        let promptDiferido = null;
+        const installBtnHeader = document.getElementById('installBtn');
+        const installBtnLogin = document.getElementById('loginInstallBtn');
 
+        // Escuchar la disponibilidad del evento de instalación
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             promptDiferido = e;
-            botonInstalar.style.display = 'flex';
+            
+            // Mostrar ambos botones cuando la app sea instalable
+            if (installBtnHeader) installBtnHeader.style.display = 'flex';
+            if (installBtnLogin) installBtnLogin.style.display = 'flex';
         });
 
-        botonInstalar.addEventListener('click', async () => {
-            if (promptDiferido !== null) {
+        // Función reutilizable para ejecutar la instalación
+        async function ejecutarInstalacionPWA() {
+            if (promptDiferido) {
                 promptDiferido.prompt();
                 const { outcome } = await promptDiferido.userChoice;
                 if (outcome === 'accepted') {
                     console.log('El usuario aceptó la instalación');
                 }
                 promptDiferido = null;
-                botonInstalar.style.display = 'none';
+                if (installBtnHeader) installBtnHeader.style.display = 'none';
+                if (installBtnLogin) installBtnLogin.style.display = 'none';
             }
+        }
+
+        if (installBtnHeader) installBtnHeader.addEventListener('click', ejecutarInstalacionPWA);
+        if (installBtnLogin) installBtnLogin.addEventListener('click', ejecutarInstalacionPWA);
+
+        // Ocultar botones una vez que la PWA ya ha sido instalada
+        window.addEventListener('appinstalled', () => {
+            promptDiferido = null;
+            if (installBtnHeader) installBtnHeader.style.display = 'none';
+            if (installBtnLogin) installBtnLogin.style.display = 'none';
+            console.log('Himnodix PWA instalada exitosamente');
         });
 
+        // Registro del Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').then(registro => {
@@ -1012,27 +1069,28 @@
             });
         }
     </script>
-    <script>
-    document.addEventListener('contextmenu', function(e) {
-        e.preventDefault();
-    });
 
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'F12' || e.keyCode === 123) {
+    <script>
+        document.addEventListener('contextmenu', function(e) {
             e.preventDefault();
-            return false;
-        }
-        
-        if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
-            e.preventDefault();
-            return false;
-        }
-        
-        if (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's')) {
-            e.preventDefault();
-            return false;
-        }
-    });
-</script>
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                return false;
+            }
+            
+            if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) {
+                e.preventDefault();
+                return false;
+            }
+            
+            if (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's')) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
 </body>
 </html>
