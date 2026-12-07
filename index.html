@@ -317,20 +317,23 @@
             background-color: rgba(255, 107, 107, 0.1);
         }
 
+        /* Botón Instalar PWA compacto */
         .install-btn {
             background-color: var(--accent);
             color: #000;
             border: 1px solid transparent;
-            padding: 8px 20px;
+            padding: 8px 14px;
             border-radius: 6px;
             font-family: inherit;
-            font-weight: 800;
-            font-size: 0.95rem;
+            font-weight: 600;
+            font-size: 0.88rem;
             cursor: pointer;
             display: none;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .install-btn:hover {
@@ -343,8 +346,8 @@
         }
 
         .install-btn svg {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             fill: currentColor;
         }
 
@@ -618,23 +621,25 @@
             .sidebar-header { padding: 10px 5px; }
             .resizer { display: none; }
             
-            /* Mantener Filtro y los 2 Botones en la misma fila en móviles */
+            /* Mantener Filtro y Botones en una sola fila compacta */
             .header-actions { 
                 width: 100%; 
                 display: flex;
                 flex-wrap: nowrap;
                 align-items: center;
-                gap: 8px;
+                gap: 6px;
             }
             .custom-select { 
                 flex: 1 1 auto;
                 min-width: 0;
+                padding: 8px 30px 8px 12px;
+                font-size: 0.88rem;
             }
             .install-btn {
-                width: auto;             /* Deja de ocupar todo el ancho */
-                padding: 6px 6px;       /* Reduce el espacio interno */
-                font-size: 0.95rem;      /* Tamaño de texto ligeramente más compacto */
-                margin-top: 0;           /* Alineado con la fila */
+                width: auto;
+                padding: 6px 12px;
+                font-size: 0.85rem;
+                margin-top: 0;
             }
         }
     </style>
@@ -678,7 +683,7 @@
         
          <div class="header-actions">
             <select id="filtroSelect" class="custom-select">
-                <option value="todos">Todos los Juegos</option>
+                <option value="todos">Todos los Himnarios</option>
             </select>
 
             <!-- Botón Limpiar Cache -->
@@ -688,7 +693,7 @@
                 </svg>
             </button>
 
-            <!-- Botón Cerrar Sesión (Al costado de limpiar caché) -->
+            <!-- Botón Cerrar Sesión -->
             <button id="logoutBtn" class="icon-btn logout-btn" title="Cerrar sesión">
                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -697,11 +702,12 @@
                 </svg>
             </button>
 
+            <!-- Botón Instalar PWA -->
             <button id="installBtn" class="install-btn">
                 <svg viewBox="0 0 24 24">
                     <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
                 </svg>
-                App
+                Instalar App
             </button>
         </div>
     </header>
